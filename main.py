@@ -6,6 +6,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.orm import declarative_base
 from sqlalchemy.orm import Session
 
+# fast api app object
 app = FastAPI(
     title="EduRisk Analytics API",
     description="A beginner FastAPI backend for EduRisk Analytics.",
@@ -116,6 +117,7 @@ seed_students()
 
 #--------------------------------------------------------------------------
 # PYDANTIC MODELS
+#--------------------------------------------------------------------------
 # create a Pydantic model for risk check request
 class RiskCheckRequest(BaseModel):
     student_name: str = Field(
@@ -154,7 +156,8 @@ class StudentCreate(BaseModel):
     attendance: int = Field(ge=0, le=100)
     study_hours: int = Field(ge=0)
     risk_level: str = Field(min_length=1)
-#------------------------------------------------------------------------------
+# -----------------------------------------------------------------------------
+# -----------------------------------------------------------------------------
 
 # Create Post / db/ students
 @app.post("/db/students")
@@ -182,54 +185,6 @@ def create_db_student(
         "status": "success",
         "message": "Student created successfully",
         "student": new_student
-    }
-
-@app.post("/risk-check")
-def risk_check(data: RiskCheckRequest):
-    if data.score < 60 or data.attendance < 70:
-        risk_level = "High Risk"
-        message = "Student needs urgent academic support."
-        recommendation = "Schedule advising and review attendance."
-    elif data.score < 75 or data.attendance < 80:
-        risk_level = "Medium Risk"
-        message = "Student may need additional monitoring."
-        recommendation = "Encourage study planning and follow-up."
-    else:
-        risk_level = "Low Risk"
-        message = "Student appears on track."
-        recommendation = "Continue regular monitoring."
-
-    return {
-        "status": "success",
-        "student_name": data.student_name,
-        "course": data.course,
-        "score": data.score,
-        "attendance": data.attendance,
-        "study_hours": data.study_hours,
-        "risk_level": risk_level,
-        "message": message,
-        "recommendation": recommendation,
-        "notes": data.notes
-    }
-
-# home endpoint
-@app.get("/")
-def home():
-    return {
-        "message": "EduRisk Analytics API is running",
-        "version": "Lab 10",
-        "status": "success",
-        "available_endpoints": [
-            "/students",
-            "/summary",
-            "/students/{student_id}",
-            "/courses/{course_name}",
-            "/filter-students",
-            "/risk-check",
-            "/db/students",
-            "/db/students/{student_id}",
-            "/docs"
-        ]
     }
 
 # Create GET/db/students endpoint to retrieve students from the database
@@ -260,6 +215,38 @@ def get_db_student(student_id: str, db: Session = Depends(get_db)):
         "status": "success",
         "student": student
     }
+
+# ----------------------------------------------------------------------
+# --------------------------------------------------------------------------
+# lab 9 risk check endpoint
+@app.post("/risk-check")
+def risk_check(data: RiskCheckRequest):
+    if data.score < 60 or data.attendance < 70:
+        risk_level = "High Risk"
+        message = "Student needs urgent academic support."
+        recommendation = "Schedule advising and review attendance."
+    elif data.score < 75 or data.attendance < 80:
+        risk_level = "Medium Risk"
+        message = "Student may need additional monitoring."
+        recommendation = "Encourage study planning and follow-up."
+    else:
+        risk_level = "Low Risk"
+        message = "Student appears on track."
+        recommendation = "Continue regular monitoring."
+
+    return {
+        "status": "success",
+        "student_name": data.student_name,
+        "course": data.course,
+        "score": data.score,
+        "attendance": data.attendance,
+        "study_hours": data.study_hours,
+        "risk_level": risk_level,
+        "message": message,
+        "recommendation": recommendation,
+        "notes": data.notes
+    }
+# ------------------------------------------------------------------------------
 
 # add a /student endpoint
 @app.get("/students")
@@ -349,6 +336,7 @@ def filter_students(
     }
 
 # Add a root endpoint that returns a message indicating that the API is running, along with the version and status of the API.
+# home endpoint
 @app.get("/")
 def home():
     return {
@@ -361,7 +349,9 @@ def home():
             "/students/{student_id}",
             "/courses/{course_name}",
             "/filter-students",
+            "/risk-check",
             "/db/students",
+            "/db/students/{student_id}",
             "/docs"
         ]
     }
